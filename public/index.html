@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="<%= language %>">
+	<head>
+		<meta charset="UTF-8" />
+		<meta http-equiv="Content-Security-Policy" content="<%= contentSecurityPolicy %>" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<meta name="color-scheme" content="light dark" />
+		<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+		<meta name="theme-color" content="#242424" media="(prefers-color-scheme: dark)" />
+		<title><%= title %></title>
+		<meta name="description" content="<%= description %>" />
+		<link rel="canonical" href="<%= siteUrl %>" />
+		<meta property="og:type" content="website" />
+		<meta property="og:title" content="<%= title %>" />
+		<meta property="og:description" content="<%= description %>" />
+		<meta property="og:url" content="<%= siteUrl %>" />
+		<meta property="og:image" content="<%= ogImageUrl %>" />
+		<meta name="twitter:card" content="summary_large_image" />
+		<link rel="icon" type="image/svg+xml" href="<%= assetPrefix %>/favicon.svg" />
+		<script src="<%= assetPrefix %>/colorScheme.js"></script>
+	</head>
+	<body>
+		<div id="root"></div>
+	</body>
+</html>
