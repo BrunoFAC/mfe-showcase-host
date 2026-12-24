@@ -1,0 +1,63 @@
+name: deploy
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# One GitHub Pages site per app repository (ADR-017): https://brunofac.github.io/mfe-showcase-host/.
+# Every site shares the brunofac.github.io origin, so the remotes load without CORS.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: host
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: host
+      # Sibling checkout: the ../shared source that Vitest aliases federated imports to.
+      - uses: actions/checkout@v4
+        with:
+          repository: BrunoFAC/mfe-showcase-shared
+          path: shared
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: host/package-lock.json
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      # Builds under /mfe-showcase-host/ (assets, router basename, MSW worker) and writes dist/404.html,
+      # which GitHub Pages serves for deep links. No backend: the demo runs on the MSW mock API.
+      - run: npm run build
+        env:
+          PUBLIC_API_MOCKS: "true"
+          PUBLIC_BASE_PATH: /mfe-showcase-host/
+          PUBLIC_SITE_URL: https://brunofac.github.io/mfe-showcase-host/
+          PUBLIC_SHARED_REMOTE_URL: /mfe-showcase-shared/
+          PUBLIC_CATALOG_REMOTE_URL: /mfe-showcase-catalog/
+          PUBLIC_ORDERS_REMOTE_URL: /mfe-showcase-orders/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: host/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
