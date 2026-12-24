@@ -48,7 +48,7 @@ jobs:
           PUBLIC_SHARED_REMOTE_URL: /mfe-showcase-shared/
           PUBLIC_CATALOG_REMOTE_URL: /mfe-showcase-catalog/
           PUBLIC_ORDERS_REMOTE_URL: /mfe-showcase-orders/
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: host/dist
 
