@@ -11,7 +11,7 @@ const FEDERATED_SHARED_PREFIX = "shared/";
 const EXPOSE_KEY_PREFIX = "./";
 /** Feature remotes whose "./shared" module this repo imports (host only). */
 const FEATURE_REMOTES: readonly string[] = ["catalog", "orders"];
-const REMOTE_SHARED_ENTRY = "src/shared/index.ts";
+const UNAVAILABLE_REMOTE_FILE = path.join(SOURCE_DIR, "tests", "unavailableRemote.ts");
 /** Alias folders that also accept deep imports ("@screens/productList"). */
 const DEEP_ALIAS_FOLDERS: readonly string[] = ["screens"];
 /** Node's fetch cannot resolve relative URLs, so the API base URL is absolute under Vitest. */
@@ -63,11 +63,14 @@ const toFederatedSharedAliases = (): Alias[] => {
 	}));
 };
 
-/** "<remote>/shared" resolves to that sibling remote's exposed source. */
+// DECISION: the feature remotes' source is not checked out in CI (only this repo and ../shared), and no
+// host test loads it. "<remote>/shared" resolves to a stand-in that throws on import, like an
+// unreachable remote, so tests behave the same locally and in CI.
+/** "<remote>/shared" resolves to the unavailable-remote stand-in. */
 const toFeatureRemoteAliases = (): Alias[] =>
 	FEATURE_REMOTES.map((remote) => ({
 		find: new RegExp(`^${remote}/shared$`),
-		replacement: path.resolve(ROOT, `../${remote}`, REMOTE_SHARED_ENTRY),
+		replacement: UNAVAILABLE_REMOTE_FILE,
 	}));
 
 /** One "@<folder>" alias per folder under src/, mirroring tsconfig paths (§6.4). */
